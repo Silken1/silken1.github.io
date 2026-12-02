@@ -224,12 +224,12 @@ const SUBMIT_COMMAND = '/bracket submit';   // copied as SUBMIT_COMMAND + ' ' + 
 /* Roster. The array order defines each player's index in the bracket code.
    Fixing a display name is safe. Any change to order or length must bump
    ROSTER_VERSION, and the bot must use the matching roster. */
-const ROSTER_VERSION = 2;
+const ROSTER_VERSION = 3;
 /* BEGIN ROSTER */
 const ROSTER = [
   {"name": "zcp#4586", "placement": 1, "country": "China"},
   {"name": "_Vince#4582", "placement": 2, "country": "United States"},
-  {"name": "Xïmmy#1311", "placement": 3, "country": "Russia"},
+  {"name": "Xïmḿy#1311", "placement": 3, "country": "Russia"},
   {"name": "Ysiig#8133", "placement": 4, "country": "France"},
   {"name": "Mariomonkey#8799", "placement": 5, "country": "United States"},
   {"name": "dog#4139", "placement": 6, "country": null},
@@ -249,7 +249,6 @@ const ROSTER = [
   {"name": "výrin#4671", "placement": 39, "country": "Iceland"},
   {"name": "greater#8675", "placement": 44, "country": "Denmark"},
   {"name": "Vexed#8564", "placement": 49, "country": "United States"},
-  {"name": "pickle#4024", "placement": 52, "country": "United Kingdom"},
   {"name": "Alynx#8756", "placement": 55, "country": "United States"},
   {"name": "mendedchai#0117", "placement": 58, "country": "United States"},
   {"name": "Fafnir#5371", "placement": null, "country": "Canada"},
@@ -285,8 +284,8 @@ const ROSTER = [
   {"name": "nyxure#5787", "placement": null, "country": null},
   {"name": "Kleiner_Keks#9538", "placement": null, "country": null},
   {"name": "Glue#0900", "placement": null, "country": "United States"},
-  {"name": "Abyss#2183", "placement": null, "country": null},
-  {"name": "BackwardSmile#0422", "placement": null, "country": null},
+  {"name": "Abyss#2183", "placement": null, "country": "United States"},
+  {"name": "BackwardSmile#0422", "placement": null, "country": "United States"},
   {"name": "イゴール様#1997", "placement": null, "country": null},
   {"name": "Harry#5466", "placement": null, "country": "United Kingdom"},
   {"name": "Aidan#8664", "placement": null, "country": null},
@@ -296,7 +295,7 @@ const ROSTER = [
   {"name": "hunter#7291", "placement": null, "country": "China"},
   {"name": "jiga.#5080", "placement": null, "country": "Spain"},
   {"name": "vezzl#2306", "placement": null, "country": "United States"},
-  {"name": "mitch#4211", "placement": null, "country": "United States"}
+  {"name": "mitcH#4211", "placement": null, "country": "United States"}
 ];
 /* END ROSTER */
 Object.freeze(ROSTER); ROSTER.forEach(Object.freeze);

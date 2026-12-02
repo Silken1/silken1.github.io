@@ -140,7 +140,12 @@ button { cursor: pointer; }
   font: 600 22px/1 var(--mono); letter-spacing: .06em; color: var(--aqua);
   overflow-wrap: anywhere; user-select: all;
 }
-.code .cmd { color: var(--ink); }
+.steps { flex: 1 1 360px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.stepn { font-size: 24px; line-height: 1; font-weight: 900; color: var(--aqua); }
+.stept { color: var(--mist); }
+.cmdtxt { font: 600 18px/1 var(--mono); letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.codebar .copy { margin-left: auto; }
 .copy {
   padding: 9px 18px; border: 0; background: var(--aqua); color: var(--abyss);
   font: italic 800 14px var(--display); text-transform: uppercase;
@@ -194,7 +199,38 @@ button { cursor: pointer; }
   .tools { padding: 10px 12px; }
   .codebar { padding: 10px 16px; gap: 8px 16px; }
   .code { font-size: 18px; }
+  .steps { flex-direction: column; align-items: flex-start; }
+  .cmdtxt { font-size: 16px; }
 }
+
+#card { display: none; }
+body.viewing #board, body.viewing #codebar, body.viewing #reset { display: none; }
+body.viewing #card { display: block; width: 1160px; }
+.vgrid { display: grid; grid-template-columns: 2.05fr 1fr 1.05fr; }
+.vcol { min-width: 0; border-right: 2px solid var(--rule); }
+.vcol.final { border-right: 0; background: var(--panel); }
+.vcol .head { padding: 12px 18px 10px; }
+.vcol .head h2 { display: flex; align-items: baseline; gap: 10px; }
+.vcol .head .num { font-size: 34px; line-height: .9; }
+.vcol .head .job { font-size: 18px; }
+.vlist { margin: 0; padding: 0; list-style: none; }
+.vcol[data-stage="1"] .vlist { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(8, auto); }
+.vcol[data-stage="1"] .row:nth-child(-n+8) { border-right: 1px solid var(--hair); }
+.vlist .row { grid-template-columns: 2.4rem minmax(0, 1fr); padding: 6px 14px 6px 12px; min-height: 54px; }
+.vlist .row .n { font-size: 19px; }
+.vlist .row.nonum { grid-template-columns: minmax(0, 1fr); padding-left: 18px; }
+.vcol.final .row { grid-template-columns: 3rem minmax(0, 1fr); min-height: 108px; border-bottom-color: rgba(4, 240, 225, .22); }
+.vcol.final .row:last-child { border-bottom: 0; }
+.vcol.final .row .n { font-size: 46px; font-weight: 900; color: var(--aqua); }
+.vcol.final .name { font-size: 19px; }
+.vfoot {
+  display: flex; align-items: center; gap: 18px; padding: 10px 24px;
+  background: var(--panel); border-top: 2px solid var(--rule);
+}
+.vfoot h2 { margin: 0; font-size: 15px; }
+.vfoot .code { font-size: 19px; user-select: text; }
+.verr { padding: 40px 24px; font-size: 18px; }
+.verr b { color: var(--aqua); }
 </style>
 </head>
 <body>
@@ -209,6 +245,8 @@ button { cursor: pointer; }
   <div class="switch" role="tablist" aria-label="Stages" id="switch"></div>
 </main>
 
+<div id="card"></div>
+
 <footer class="codebar" id="codebar" aria-labelledby="codehead">
   <h2 class="disp" id="codehead">Bracket code</h2>
   <div id="codebody" style="display:contents"></div>
@@ -218,8 +256,8 @@ button { cursor: pointer; }
 <script>
 
 const TOURNAMENT_NAME = 'D2 Solo Raids Tournament';
-const SUBMIT_INSTRUCTIONS = 'Paste this command into the tournament server to submit your bracket.';
-const SUBMIT_COMMAND = '/bracket submit';   // copied as SUBMIT_COMMAND + ' ' + code
+const SUBMIT_COMMAND = '/bracket submit';
+const SUBMIT_STEPS = ['In the tournament server, enter', 'Paste this code into the code box'];
 
 /* Roster. The array order defines each player's index in the bracket code.
    Fixing a display name is safe. Any change to order or length must bump
@@ -665,9 +703,11 @@ function renderCode() {
     if (code) {
       if (body.dataset.code === code) return;
       body.dataset.code = code;
-      body.innerHTML = `<p class="msg">${esc(SUBMIT_INSTRUCTIONS)}</p>
-        <output class="code" id="code" aria-label="Your submit command"><span class="cmd">${esc(SUBMIT_COMMAND)}</span> ${code}</output>
-        <button type="button" class="copy" id="copy">Copy command</button>`;
+      body.innerHTML = `<ol class="steps">
+          <li><span class="stepn disp" aria-hidden="true">1</span><span class="stept">${esc(SUBMIT_STEPS[0])}</span><span class="cmdtxt">${esc(SUBMIT_COMMAND)}</span></li>
+          <li><span class="stepn disp" aria-hidden="true">2</span><span class="stept">${esc(SUBMIT_STEPS[1])}</span><output class="code" id="code" aria-label="Your bracket code">${code}</output></li>
+        </ol>
+        <button type="button" class="copy" id="copy">Copy code</button>`;
       return;
     }
   }
@@ -726,8 +766,8 @@ async function copyCode(b) {
   const code = $('#code').textContent;
   try { await navigator.clipboard.writeText(code); }
   catch (e) { const r = document.createRange(); r.selectNodeContents($('#code')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
-  b.textContent = 'Copied'; announce('Submit command copied.');
-  clearTimeout(copyCode.t); copyCode.t = setTimeout(() => { if (b.isConnected) b.textContent = 'Copy command'; }, 2000);
+  b.textContent = 'Copied'; announce('Bracket code copied.');
+  clearTimeout(copyCode.t); copyCode.t = setTimeout(() => { if (b.isConnected) b.textContent = 'Copy code'; }, 2000);
 }
 
 $('#reset').addEventListener('click', () => {
@@ -740,9 +780,44 @@ function sizeBoard() {
   document.documentElement.style.setProperty('--codeh', $('#codebar').offsetHeight + 'px');
 }
 
+function showView(code) {
+  document.body.classList.add('viewing');
+  const card = $('#card');
+  card.appendChild($('#mast'));
+  const body = document.createElement('div');
+  card.appendChild(body);
+  let d;
+  try { d = decodeBracket(code, ROSTER.length, ROSTER_VERSION); }
+  catch (e) {
+    body.innerHTML = `<p class="verr">Can't show this bracket: <b>${esc(e.message)}</b>.</p>`;
+    document.body.dataset.error = e.message;
+    document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+    return;
+  }
+  picks = [d.qualifiers, d.advancers, d.finalists];
+  const byPlacement = l => [...l].sort((a, b) => (ROSTER[a].placement ?? Infinity) - (ROSTER[b].placement ?? Infinity) || a - b);
+  const row = (i, s) => {
+    const num = s === 3 ? `<span class="n disp">${picks[2].indexOf(i) + 1}</span>` : '';
+    return `<li class="row${s === 3 ? '' : ' nonum'}">${num}<span class="who"><span class="name disp">${nameHTML(i)}</span>${capHTML(i)}</span></li>`;
+  };
+  const col = s => `<section class="vcol${s === 3 ? ' final' : ''}" data-stage="${s}">
+      <div class="head"><h2><span class="num disp">${STAGES[s].num}</span><span class="job disp">${STAGES[s].job}</span></h2></div>
+      <ol class="vlist">${(s === 3 ? picks[2] : byPlacement(picks[s - 1])).map(i => row(i, s)).join('')}</ol>
+    </section>`;
+  const clean = encodeBracket({ qualifiers: d.qualifiers, advancers: d.advancers, finalists: d.finalists }, ROSTER.length, ROSTER_VERSION);
+  body.innerHTML = `<div class="vgrid">${col(1)}${col(2)}${col(3)}</div>
+    <div class="vfoot"><h2 class="disp">Bracket code</h2><span class="code">${clean}</span></div>`;
+  document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+}
+
 /* Start */
 document.title = `Bracket picks: ${TOURNAMENT_NAME}`;
 $('#title').textContent = TOURNAMENT_NAME;
+const VIEW_CODE = new URLSearchParams(location.search).get('view');
+if (VIEW_CODE !== null) showView(VIEW_CODE);
+else startPicker();
+
+function startPicker() {
 buildBoard();
 $('#search').addEventListener('input', e => { view.term = e.target.value; render(); });
 restore();
@@ -752,6 +827,7 @@ const sizeObs = new ResizeObserver(() => requestAnimationFrame(sizeBoard));
 sizeObs.observe($('#mast')); sizeObs.observe($('#codebar'));
 let lastNarrow = null;
 addEventListener('resize', () => { const n = matchMedia('(max-width: 1199px)').matches + ':' + matchMedia('(max-width: 719px)').matches; if (n !== lastNarrow) { lastNarrow = n; render(); } });
+}
 </script>
 </body>
 </html>
